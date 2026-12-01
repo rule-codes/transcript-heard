@@ -1,0 +1,10 @@
+description: "A heard file read as timed words for Swift: the words of each paragraph of a read, as written and as heard, from JSON."
+topics:
+  - compositions
+  - speech
+  - transcript
+  - json
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: compositions
