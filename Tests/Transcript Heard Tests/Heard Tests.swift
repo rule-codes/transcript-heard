@@ -18,6 +18,13 @@ struct `Heard Tests` {
     }
 
     @Test
+    func `a transcript written as a heard file is read back as it was`() throws {
+        let transcript = Transcript([Transcript.Word("won", over: 0..<1), Transcript.Word("two", over: 1.25..<2.5)])
+        let back = try Transcript.Heard(json: Transcript.Heard(transcript).json)
+        #expect(back.transcript == transcript)
+    }
+
+    @Test
     func `a file with no words is refused`() {
         #expect(throws: Transcript.Heard.Error.self) { try Self.heard("{}") }
     }

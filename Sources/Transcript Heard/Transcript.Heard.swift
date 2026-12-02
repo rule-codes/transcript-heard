@@ -60,3 +60,39 @@ extension Transcript.Heard {
         Transcript(rows.compactMap { row in row.names["heard"].map { Transcript.Word($0, over: row.start..<row.end) } })
     }
 }
+
+extension Transcript.Heard {
+
+    /// The heard file of a transcript: one paragraph of its words as they were heard, each with its times.
+    public init(_ transcript: Transcript) {
+        rows = transcript.words.map { (0, ["heard": $0.text], $0.span.lowerBound, $0.span.upperBound) }
+    }
+
+    /// The heard file as JSON: `paragraphs` of `words`, each word with the names the file has of it and its `start`
+    /// and `end` in seconds, to a thousandth.
+    public var json: [Byte] {
+        func seconds(_ instant: Rational) -> IETF.RFC.`8259`.Value {
+            .number(IETF.RFC.`8259`.Number((instant.approximation * 1000).rounded() / 1000))
+        }
+        var paragraphs: [[IETF.RFC.`8259`.Value]] = []
+        for row in rows {
+            while paragraphs.count <= row.paragraph { paragraphs.append([]) }
+            var word: [(key: Swift.String, value: IETF.RFC.`8259`.Value)] = []
+            for name in ["word", "text", "heard"] {
+                if let text = row.names[name] { word.append((name, .string(text))) }
+            }
+            word.append(("start", seconds(row.start)))
+            word.append(("end", seconds(row.end)))
+            paragraphs[row.paragraph].append(.object(IETF.RFC.`8259`.Object(word)))
+        }
+        let value = IETF.RFC.`8259`.Value.object(
+            IETF.RFC.`8259`.Object([
+                (
+                    "paragraphs",
+                    .array(IETF.RFC.`8259`.Array(paragraphs.map { .object(IETF.RFC.`8259`.Object([("words", .array(IETF.RFC.`8259`.Array($0)))])) }))
+                )
+            ])
+        )
+        return IETF.RFC.`8259`.Encode.encode(value).map { Byte($0) }
+    }
+}
