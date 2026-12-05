@@ -16,7 +16,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Transcript", package: "transcript"),
                 .product(name: "Rational", package: "rational"),
-                .product(name: "RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
             ]
         ),
         .testTarget(
