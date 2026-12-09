@@ -1,6 +1,6 @@
 # transcript-heard
 
-Use this package when a read has been heard by a listener that writes its words to a JSON file with their times, and the words must become a `Transcript` of swift-transcript or be laid out by paragraph. Start from `Transcript.Heard(json:)` with the file's bytes. `written` gives the words of each paragraph as written where the file says so, else as heard; `transcript` gives one `Transcript` of the words as they were heard. The JSON is read with swift-rfc-8259.
+Use this package when a read has been heard by a listener that writes its words to a JSON file with their times, and the words must become a `Transcript` of transcript or be laid out by paragraph. Start from `Transcript.Heard(json:)` with the file's bytes. `written` gives the words of each paragraph as written where the file says so, else as heard; `transcript` gives one `Transcript` of the words as they were heard. The JSON is read with ietf-rfc-8259.
 
 ## Laws
 
