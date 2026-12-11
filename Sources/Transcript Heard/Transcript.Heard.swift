@@ -4,8 +4,6 @@ public import Transcript
 
 extension Transcript {
 
-    /// A read as it was heard: the words of each of its paragraphs with their times, as a heard file holds them,
-    /// in `paragraphs` of `words` or in `words` that each name their `paragraph`.
     public struct Heard: Sendable {
         var rows: [(paragraph: Int, names: [Swift.String: Swift.String], start: Rational, end: Rational)] = []
     }
@@ -13,7 +11,6 @@ extension Transcript {
 
 extension Transcript.Heard {
 
-    /// The heard file of `bytes`. Words without a time, or whose time is empty, are left out.
     public init(json bytes: [Byte]) throws(Error) {
         let value: IETF.RFC.`8259`.Value
         do throws(IETF.RFC.`8259`.Error) { value = try IETF.RFC.`8259`.Decode.parse(bytes) } catch { throw .json(error) }
@@ -44,7 +41,6 @@ extension Transcript.Heard {
         }
     }
 
-    /// The read by paragraph, each word as written where the file says, else as it was heard.
     public var written: [[Transcript.Word]] {
         var paragraphs: [[Transcript.Word]] = []
         for row in rows {
@@ -55,7 +51,6 @@ extension Transcript.Heard {
         return paragraphs
     }
 
-    /// The read as one transcript of the words as they were heard.
     public var transcript: Transcript {
         Transcript(rows.compactMap { row in row.names["heard"].map { Transcript.Word($0, over: row.start..<row.end) } })
     }
@@ -63,13 +58,10 @@ extension Transcript.Heard {
 
 extension Transcript.Heard {
 
-    /// The heard file of a transcript: one paragraph of its words as they were heard, each with its times.
     public init(_ transcript: Transcript) {
         rows = transcript.words.map { (0, ["heard": $0.text], $0.span.lowerBound, $0.span.upperBound) }
     }
 
-    /// The heard file as JSON: `paragraphs` of `words`, each word with the names the file has of it and its `start`
-    /// and `end` in seconds, to a thousandth.
     public var json: [Byte] {
         func seconds(_ instant: Rational) -> IETF.RFC.`8259`.Value {
             .number(IETF.RFC.`8259`.Number((instant.approximation * 1000).rounded() / 1000))
