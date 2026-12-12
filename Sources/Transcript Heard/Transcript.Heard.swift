@@ -5,7 +5,7 @@ public import Transcript
 extension Transcript {
 
     public struct Heard: Sendable {
-        var rows: [(paragraph: Int, names: [Swift.String: Swift.String], start: Rational, end: Rational)] = []
+        var rows: [Row] = []
     }
 }
 
@@ -26,9 +26,16 @@ extension Transcript.Heard {
             } catch {
                 return
             }
-            var names: [Swift.String: Swift.String] = [:]
-            for name in ["word", "text", "heard"] { names[name] = item[name]?.string }
-            rows.append((place, names, from, until))
+            rows.append(
+                Row(
+                    paragraph: place,
+                    word: item["word"]?.string,
+                    text: item["text"]?.string,
+                    heard: item["heard"]?.string,
+                    start: from,
+                    end: until
+                )
+            )
         }
         if let paragraphs = value.object?["paragraphs"]?.array {
             for (place, paragraph) in paragraphs.enumerated() {
@@ -44,7 +51,7 @@ extension Transcript.Heard {
     public var written: [[Transcript.Word]] {
         var paragraphs: [[Transcript.Word]] = []
         for row in rows {
-            guard let text = row.names["word"] ?? row.names["text"] ?? row.names["heard"] else { continue }
+            guard let text = row.word ?? row.text ?? row.heard else { continue }
             while paragraphs.count <= row.paragraph { paragraphs.append([]) }
             paragraphs[row.paragraph].append(Transcript.Word(text, over: row.start..<row.end))
         }
@@ -52,14 +59,16 @@ extension Transcript.Heard {
     }
 
     public var transcript: Transcript {
-        Transcript(rows.compactMap { row in row.names["heard"].map { Transcript.Word($0, over: row.start..<row.end) } })
+        Transcript(rows.compactMap { row in row.heard.map { Transcript.Word($0, over: row.start..<row.end) } })
     }
 }
 
 extension Transcript.Heard {
 
     public init(_ transcript: Transcript) {
-        rows = transcript.words.map { (0, ["heard": $0.text], $0.span.lowerBound, $0.span.upperBound) }
+        rows = transcript.words.map {
+            Row(paragraph: 0, heard: $0.text, start: $0.span.lowerBound, end: $0.span.upperBound)
+        }
     }
 
     public var json: [Byte] {
@@ -70,9 +79,9 @@ extension Transcript.Heard {
         for row in rows {
             while paragraphs.count <= row.paragraph { paragraphs.append([]) }
             var word: [(key: Swift.String, value: IETF.RFC.`8259`.Value)] = []
-            for name in ["word", "text", "heard"] {
-                if let text = row.names[name] { word.append((name, .string(text))) }
-            }
+            if let text = row.word { word.append(("word", .string(text))) }
+            if let text = row.text { word.append(("text", .string(text))) }
+            if let text = row.heard { word.append(("heard", .string(text))) }
             word.append(("start", seconds(row.start)))
             word.append(("end", seconds(row.end)))
             paragraphs[row.paragraph].append(.object(IETF.RFC.`8259`.Object(word)))
