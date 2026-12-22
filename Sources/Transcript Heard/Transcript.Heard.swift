@@ -39,7 +39,8 @@ extension Transcript.Heard {
         }
         if let paragraphs = value.object?["paragraphs"]?.array {
             for (place, paragraph) in paragraphs.enumerated() {
-                for word in paragraph.object?["words"]?.array ?? [] { add(word, place) }
+                guard let words = paragraph.object?["words"]?.array else { continue }
+                for word in words { add(word, place) }
             }
         } else if let words = value.object?["words"]?.array {
             for word in words { add(word, nil) }

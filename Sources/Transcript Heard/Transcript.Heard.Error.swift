@@ -7,3 +7,6 @@ extension Transcript.Heard {
         case words
     }
 }
+
+extension Transcript.Heard.Error: Swift.Equatable {}
+extension Transcript.Heard.Error: Swift.Hashable {}
