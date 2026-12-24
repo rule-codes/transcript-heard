@@ -74,7 +74,7 @@ extension Transcript.Heard {
 
     public var json: [Byte] {
         func seconds(_ instant: Rational) -> IETF.RFC.`8259`.Value {
-            .number(IETF.RFC.`8259`.Number((instant.approximation * 1000).rounded() / 1000))
+            IETF.RFC.`8259`.Value(floatLiteral: (instant.approximation * 1000).rounded() / 1000)
         }
         var paragraphs: [[IETF.RFC.`8259`.Value]] = []
         for row in rows {
