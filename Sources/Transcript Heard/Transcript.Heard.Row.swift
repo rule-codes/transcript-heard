@@ -4,11 +4,10 @@ import Transcript
 
 extension Transcript.Heard {
     struct Row: Sendable {
-        var paragraph: Int
+        var paragraph: UInt32
         var word: Swift.String?
         var text: Swift.String?
         var heard: Swift.String?
-        var start: Rational
-        var end: Rational
+        var span: Range<Rational>
     }
 }
