@@ -88,7 +88,7 @@ extension Transcript.Heard {
                 )
             ])
         )
-        return IETF.RFC.`8259`.Encode.encode(value).map { Byte($0) }
+        return IETF.RFC.`8259`.Encode.encode(value)
     }
 }
 
